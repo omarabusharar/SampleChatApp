@@ -8,11 +8,26 @@
 // Main Interface
 
 import SwiftUI
+import FoundationModels
+
+fileprivate let SESSION_PROMPT: String =
+        """
+        You are a friendly and helpful chat assistant. 
+        Respond in a conversational tone. 
+        Be concise but thorough. 
+        """
 
 struct ContentView: View {
     @State private var input: String = ""
    
     @State var messages: [Message] = []
+    
+    @State private var processInput: Bool = false
+    @State private var liveResponse: String = ""
+    // initialize AI, by default if you have no instructions
+    // it acts like a text summarizer and confused if asked a
+    // question such as "What is a synonym for surge?"
+    @State private var session: LanguageModelSession = LanguageModelSession(instructions: SESSION_PROMPT)
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -21,6 +36,9 @@ struct ContentView: View {
                 LazyVStack(spacing: 15) {
                     ForEach(messages) { message in
                         MessageBubble(text: message.text, isBot: message.isBot)
+                    }
+                    if session.isResponding {
+                        MessageBubble(text: liveResponse, isBot: true)
                     }
                 }
                 .padding(.horizontal)
@@ -32,15 +50,22 @@ struct ContentView: View {
                     TextField("Type a message", text: $input)
                         .padding(10)
                         .glassEffect()
-                    Button("Send", systemImage: "arrow.up", action: {
-                       
-                        messages.append(Message(text: input, isBot: false, timestamp: Date()))
-                        
-                        input = ""
-                    })
+                    if session.isResponding {
+                        ProgressView()
+                            .progressViewStyle(.circular)
+                            .padding(5)
+                            .glassEffect()
+                    } else {
+                        Button("Send", systemImage: "arrow.up", action: {
+                            
+                            messages.append(Message(text: input, isBot: false, timestamp: Date()))
+                            processMessage()
+                            input = ""
+                        })
                         .buttonStyle(.glassProminent)
                         .buttonBorderShape(.circle)
                         .disabled(input.isEmpty)
+                    }
                 }
                 .padding()
                 
@@ -48,16 +73,60 @@ struct ContentView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Clear", systemImage: "bubble.and.pencil", action: {
+                       clearSession()
                     })
                 }
             }
+
+
             
-            .padding(.horizontal)
+            
+          
+        }
+    }
+    func clearSession() {
+        messages.removeAll()
+        session = LanguageModelSession(instructions: SESSION_PROMPT)
+        input = ""
+    }
+    
+    func processMessage() {
+        Task {
+            do {
+                // Build conversation history so the model has context
+                var conversation = ""
+                for message in messages {
+                    let role = message.isBot ? "Bot" : "User"
+                    conversation += "\(role): \(message.text)\n"
+                }
+                conversation += "User: \(input)"
+
+                let stream = session.streamResponse(to: Prompt(conversation))
+
+                // wait for each piece as it comes in and stream the live response
+                for try await snapshot in stream {
+                    liveResponse = snapshot.content
+                }
+
+                // add final result to conversation
+                let finalResponse = try await stream.collect().content
+                messages.append(Message(text: finalResponse, isBot: true, timestamp: Date()))
+                liveResponse = ""
+            } catch {
+                // if it hits a sensitive point, the model will throw an error and we can handle it gracefully
+                let errorMessage = Message(text: "Error processing message: \(error.localizedDescription)", isBot: true, timestamp: Date())
+                messages.append(errorMessage)
+                print("Error processing message: \(error)")
+            }
         }
     }
 }
 
 #Preview {
+    ContentView()
+}
+
+#Preview("Sample Messages") {
     let previewMessages: [Message] = [
         Message(text: "Hello", isBot: false, timestamp: .now),
         Message(text: "Hello, how can I help you?", isBot: true, timestamp: Date()),
