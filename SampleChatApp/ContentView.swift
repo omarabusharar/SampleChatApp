@@ -10,6 +10,8 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var input: String = ""
+   
     @State var messages: [Message] = []
     var body: some View {
         NavigationStack {
@@ -21,18 +23,26 @@ struct ContentView: View {
                         MessageBubble(text: message.text, isBot: message.isBot)
                     }
                 }
+                .padding(.horizontal)
             }
             .scrollEdgeEffectStyle(.soft, for: .vertical)
             // use instead of overlay so content moves when system elements such as keyboard appear
             .safeAreaBar(edge: .bottom, content: {
                 HStack {
-                    TextField("Type a message", text: .constant(""))
+                    TextField("Type a message", text: $input)
                         .padding(10)
                         .glassEffect()
-                    Button("Send", systemImage: "arrow.up", action: {})
+                    Button("Send", systemImage: "arrow.up", action: {
+                       
+                        messages.append(Message(text: input, isBot: false, timestamp: Date()))
+                        
+                        input = ""
+                    })
                         .buttonStyle(.glassProminent)
                         .buttonBorderShape(.circle)
+                        .disabled(input.isEmpty)
                 }
+                .padding()
                 
             })
             .toolbar {
