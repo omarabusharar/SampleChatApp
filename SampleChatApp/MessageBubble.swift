@@ -25,7 +25,8 @@ struct MessageBubble: View {
     }
     
     var body: some View {
-        Text(text)
+        // use .init to have markdown support -> useful for the bot
+        Text(.init(text))
             .foregroundStyle(foregroundColor)
             .padding(10)
             .glassEffect(.regular.tint(tintColor), in: .rect(cornerRadius: 26))
