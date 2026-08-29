@@ -34,6 +34,8 @@ struct ContentView: View {
     
     @State private var processInput: Bool = false
     @State private var liveResponse: String = ""
+    @State private var showHistory: Bool = false
+    
     // initialize AI, by default if you have no instructions
     // it acts like a text summarizer and confused if asked a
     // question such as "What is a synonym for surge?"
@@ -81,7 +83,18 @@ struct ContentView: View {
                 .padding()
                 
             })
+            .navigationTitle(conversation?.title ?? "New Conversation")
+            .sheet(isPresented: $showHistory, content: {
+                HistoryView(currentConversation: $conversation)
+            })
             .toolbar {
+                ToolbarItem(placement: .navigation, content: {
+                    Button(action: {
+                       showHistory = true
+                    }, label: {
+                        Label("History", systemImage: "clock.arrow.circlepath")
+                    })
+                })
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Clear Session", systemImage: "bubble.and.pencil", action: {
                        clearSession()
