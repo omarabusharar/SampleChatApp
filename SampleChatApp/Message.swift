@@ -6,11 +6,21 @@
 //
 
 import Foundation
+import SwiftData
 
-// will be useful later to turn into a model for msg history
-struct Message: Identifiable {
-    let id: UUID = UUID()
-    let text: String
-    let isBot: Bool
-    let timestamp: Date
+@Model
+class Message: Identifiable {
+    var id: UUID = UUID()
+    var text: String
+    var isBot: Bool
+    var timestamp: Date
+    var conversation: Conversation?
+    
+    init(id: UUID = UUID(), text: String, isBot: Bool, timestamp: Date, conversation: Conversation? = nil) {
+        self.id = id
+        self.text = text
+        self.isBot = isBot
+        self.timestamp = timestamp
+        self.conversation = conversation
+    }
 }
