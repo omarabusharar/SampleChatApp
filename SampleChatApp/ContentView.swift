@@ -58,7 +58,10 @@ struct ContentView: View {
                 }
                 .padding(.horizontal)
             }
-            .defaultScrollAnchor(.bottom, for: .alignment)
+            .contentMargins(.bottom, 20)
+            .defaultScrollAnchor(.bottom)
+            .defaultScrollAnchor(.top, for: .alignment)
+            
             .scrollEdgeEffectStyle(.soft, for: .vertical)
             // use instead of overlay so content moves when system elements such as keyboard appear
             .safeAreaBar(edge: .bottom, content: {
