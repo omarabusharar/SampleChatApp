@@ -1,6 +1,4 @@
 # Sample Chat App 
-
-## Description
 This is a sample project for the use of local generative AI models. It currently only supports text-based input, a limitation of the SDK for iOS 26.
 
 SwiftUI was used for UI. SwiftData was used for storing persistent data. Foundation Models API was used to power the on-device AI.
@@ -10,6 +8,11 @@ SwiftUI was used for UI. SwiftData was used for storing persistent data. Foundat
 - iOS 26+ SDK installed
 - Apple Inteligence-capable Mac (M1 and later, A17 Pro and later)
 - Apple Developer Account (free for 3 concurrent app signings)
+
+## Features
+- On-device AI chat interface with Markdown Rendering
+- Chat history with auto-saved with generated titles  
+- Native Liquid Glass UI with smart scrolling as messages generate
 
 ## TODO
 - May make a short tutorial video here for those interested to follow and verify everything is installed.
