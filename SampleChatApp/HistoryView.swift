@@ -12,6 +12,9 @@ struct HistoryView: View {
     // this is an enviroment variable
     // we can use this to dismiss the view when we are done with it
     @Environment(\.dismiss) var dismiss
+    // modelContext is where you access SwiftData-related operations
+    @Environment(\.modelContext) var modelContext
+    
     @Query var conversations: [Conversation]
     @Binding var currentConversation: Conversation?
     
@@ -32,12 +35,28 @@ struct HistoryView: View {
                     })
                     .tint(.primary)
                 }
+                // adds swipe action for deletion
+                .onDelete(perform: { indexSet in
+                    for index in indexSet {
+                        let conversation = sortedConversations[index]
+                        modelContext.delete(conversation)
+                    }
+                    do {
+                        try modelContext.save()
+                    } catch {
+                        print("Error saving deletion: \(error)")
+                    }
+                })
             } .navigationTitle("Chat History")
                 .toolbar {
                     ToolbarItem(placement: .navigation, content: {
                         Button(role: .close, action: {
                             dismiss()
                         })
+                    })
+                    // triggers edit mode for delete
+                    ToolbarItem(placement: .primaryAction, content: {
+                        EditButton()
                     })
                 }
         }
