@@ -31,6 +31,9 @@ struct ContentView: View {
     @State private var input: String = ""
     
     @State private var conversation: Conversation? = nil
+    var sortedMessages: [Message] {
+        conversation?.messages.sorted(by: { $0.timestamp < $1.timestamp }) ?? []
+    }
     
     @State private var processInput: Bool = false
     @State private var liveResponse: String = ""
@@ -46,10 +49,8 @@ struct ContentView: View {
                 // Lazy means content is only loaded when it appears on screen
                 // useful for long lists or lists with detailed content, e.g. if you add math equations into the mix and embed Latex
                 LazyVStack(spacing: 15) {
-                    if let messages = conversation?.messages {
-                        ForEach(messages) { message in
-                            MessageBubble(text: message.text, isBot: message.isBot)
-                        }
+                    ForEach(sortedMessages) { message in
+                        MessageBubble(text: message.text, isBot: message.isBot)
                     }
                     if session.isResponding {
                         MessageBubble(text: liveResponse, isBot: true)
@@ -57,6 +58,7 @@ struct ContentView: View {
                 }
                 .padding(.horizontal)
             }
+            .defaultScrollAnchor(.bottom, for: .alignment)
             .scrollEdgeEffectStyle(.soft, for: .vertical)
             // use instead of overlay so content moves when system elements such as keyboard appear
             .safeAreaBar(edge: .bottom, content: {
